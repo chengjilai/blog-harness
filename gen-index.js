@@ -82,6 +82,12 @@ function postShell(p) {
 <meta property="og:type" content="article">
 <meta property="og:url" content="${htmlEsc(url)}">
 <meta property="og:description" content="${htmlEsc(p.description)}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${htmlEsc(p.title)}">
+<meta name="twitter:description" content="${htmlEsc(p.description)}">
+<meta property="article:published_time" content="${p.published}">
+<meta property="article:modified_time" content="${p.modified}">
+<link rel="alternate" type="application/atom+xml" href="${SITE}/feed.xml">
 <script type="application/ld+json">${jsonLd}</script>
 </head>
 <body>
@@ -114,6 +120,10 @@ function indexShell() {
 <meta property="og:type" content="website">
 <meta property="og:url" content="${SITE}/">
 <meta property="og:description" content="${description}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Jilai Cheng">
+<meta name="twitter:description" content="${description}">
+<link rel="alternate" type="application/atom+xml" href="${SITE}/feed.xml">
 <script type="application/ld+json">${jsonLd}</script>
 </head>
 <body>
@@ -129,6 +139,30 @@ function llmsTxt(meta) {
   for (const p of meta) {
     lines.push(`- [${p.title}](${urlFor(p)}): ${p.description}`);
   }
+  return lines.join("\n") + "\n";
+}
+
+function archiveHtml(meta) {
+  const lines = [
+    "<!DOCTYPE html>",
+    '<html lang="en">',
+    "<head>",
+    '<meta charset="utf-8">',
+    "<title>Jilai Cheng — archive</title>",
+    '<link rel="canonical" href="' + SITE + '/archive.html">',
+    "</head>",
+    "<body>",
+    "<h1>Jilai Cheng</h1>",
+    '<p>Every post, for crawlers and readers without JavaScript.</p>',
+    "<ul>",
+  ];
+  for (const p of meta) {
+    const url = urlFor(p);
+    lines.push(
+      `  <li><a href="${htmlEsc(url)}">${htmlEsc(p.title)}</a> — ${p.published}<br>${htmlEsc(p.description)}</li>`
+    );
+  }
+  lines.push("</ul>", "</body>", "</html>");
   return lines.join("\n") + "\n";
 }
 
@@ -191,7 +225,10 @@ function generate(blog) {
 
 function sitemapXml(meta) {
   const latest = meta.reduce((acc, p) => (p.modified > acc ? p.modified : acc), meta[0].modified);
-  const urls = [{ loc: SITE + "/", modified: latest }];
+  const urls = [
+    { loc: SITE + "/", modified: latest },
+    { loc: SITE + "/archive.html", modified: latest },
+  ];
   for (const p of meta) urls.push({ loc: `${SITE}/posts/${p.published}-${p.slug}.html`, modified: p.modified });
   const lines = ['<?xml version="1.0" encoding="UTF-8"?>'];
   lines.push('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
@@ -221,6 +258,7 @@ function generateAll(blog) {
     robots: robotsTxt(),
     llms: llmsTxt(meta),
     feed: feedXml(meta),
+    archive: archiveHtml(meta),
     shells,
   };
 }
@@ -234,6 +272,7 @@ if (require.main === module) {
     [path.join(BLOG, "robots.txt"), all.robots],
     [path.join(BLOG, "llms.txt"), all.llms],
     [path.join(BLOG, "feed.xml"), all.feed],
+    [path.join(BLOG, "archive.html"), all.archive],
     ...Object.entries(all.shells).map(([name, out]) => [path.join(BLOG, "posts", name), out]),
   ];
   const check = process.argv[2] === "--check";
@@ -245,10 +284,10 @@ if (require.main === module) {
         process.exit(1);
       }
     }
-    console.log("OK: index.js, index.html, post shells, sitemap.xml, robots.txt, llms.txt, feed.xml match posts/");
+    console.log("OK: index.js, index.html, post shells, sitemap.xml, robots.txt, llms.txt, feed.xml, archive.html match posts/");
   } else {
     for (const [target, out] of targets) fs.writeFileSync(target, out);
-    console.log("wrote index.js, index.html, " + metaCount(BLOG) + " post shells, sitemap.xml, robots.txt, llms.txt, feed.xml");
+    console.log("wrote index.js, index.html, " + metaCount(BLOG) + " post shells, sitemap.xml, robots.txt, llms.txt, feed.xml, archive.html");
   }
 }
 
@@ -256,4 +295,4 @@ function metaCount(blog) {
   return fs.readdirSync(path.join(blog, "posts")).filter((f) => f.endsWith(".js")).length;
 }
 
-module.exports = { generate, generateAll, sitemapXml, robotsTxt, llmsTxt, feedXml, postShell, indexShell };
+module.exports = { generate, generateAll, sitemapXml, robotsTxt, llmsTxt, feedXml, archiveHtml, postShell, indexShell };

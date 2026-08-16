@@ -18,10 +18,12 @@ From `posts/*.js`:
 - `robots.txt`
 - `llms.txt`
 - `feed.xml`
+- `archive.html`
 
 Each post shell carries title, description, canonical URL, Open Graph
-tags, and `BlogPosting` JSON-LD. The article content is still built at
-runtime by `common.js` and the post script.
+and Twitter tags, article publication/modified times, Atom autodiscovery,
+and `BlogPosting` JSON-LD. The article content is still built at runtime
+by `common.js` and the post script.
 
 ## Usage
 

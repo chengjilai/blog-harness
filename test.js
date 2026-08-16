@@ -30,6 +30,7 @@ const generated = [
   ["robots.txt", genAll.robots],
   ["llms.txt", genAll.llms],
   ["feed.xml", genAll.feed],
+  ["archive.html", genAll.archive],
   ...Object.entries(genAll.shells).map(([name, out]) => [path.join("posts", name), out]),
 ];
 if (process.argv.includes("--fix")) {
