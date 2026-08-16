@@ -1,0 +1,13 @@
+{
+  "name": "blog-harness",
+  "private": true,
+  "scripts": {
+    "check": "node test.js && node check-links.js && node check-notes.js",
+    "fix": "node test.js --fix && node check-notes.js",
+    "gen": "node gen-index.js",
+    "dupe": "node check-dupe.js"
+  },
+  "dependencies": {
+    "node-html-parser": "^2.2.1"
+  }
+}
